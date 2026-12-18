@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0d0805">
+<title>Пенная лаборатория — дифференциальные уравнения в кружке</title>
+<style>
+:root{
+  --bg0:#0d0805; --bg1:#17100a; --surface:#211510; --surface2:#2a1b12;
+  --line:#3e2a19; --line2:#54371f;
+  --text:#f4e9d6; --muted:#b49b7c; --dim:#7d6749;
+  --amber:#ffb43a; --amber2:#e08900; --gold:#ffd76a; --cream:#f6e7c8;
+  --copper:#d0703a; --green:#9edb4f; --cyan:#4fd6cf; --magenta:#ff5d8f;
+  --red:#ff5449; --violet:#b48cff;
+  --glow:0 0 24px rgba(255,180,58,.25);
+  --r:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg0); color:var(--text);
+  font:16px/1.65 ui-sans-serif,system-ui,"Segoe UI",Roboto,Arial,sans-serif;
+  overflow-x:hidden;
+}
+::selection{background:var(--amber);color:#241300}
+/* ---- скроллбары в палитре ---- */
+*{scrollbar-width:thin;scrollbar-color:var(--amber2) var(--bg1)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--bg1)}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--amber2),var(--copper));border-radius:6px;border:2px solid var(--bg1)}
+::-webkit-scrollbar-thumb:hover{background:var(--amber)}
+/* ---- фон: зерно, свечения, пузыри ---- */
+#cBg{position:fixed;inset:0;z-index:0;pointer-events:none}
+.blob{position:fixed;border-radius:50%;filter:blur(90px);z-index:0;pointer-events:none;opacity:.5}
+.blob.b1{width:52vw;height:52vw;left:-14vw;top:-16vw;background:radial-gradient(circle,rgba(224,137,0,.30),transparent 65%);animation:drift1 34s ease-in-out infinite alternate}
+.blob.b2{width:44vw;height:44vw;right:-12vw;top:26vh;background:radial-gradient(circle,rgba(208,112,58,.22),transparent 65%);animation:drift2 41s ease-in-out infinite alternate}
+.blob.b3{width:38vw;height:38vw;left:22vw;bottom:-18vw;background:radial-gradient(circle,rgba(79,214,207,.10),transparent 65%);animation:drift1 47s ease-in-out infinite alternate-reverse}
+@keyframes drift1{to{transform:translate(9vw,7vh) scale(1.15)}}
+@keyframes drift2{to{transform:translate(-8vw,-6vh) scale(.9)}}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.055;mix-blend-mode:soft-light;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+main,nav,footer{position:relative;z-index:2}
+/* ---- навигация ---- */
+nav{position:fixed;top:0;left:0;right:0;z-index:50;height:64px;display:flex;align-items:center;gap:18px;
+  padding:0 clamp(14px,3vw,34px);background:rgba(13,8,5,.78);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.02em;white-space:nowrap;cursor:pointer}
+.logo svg{filter:drop-shadow(0 0 8px rgba(255,180,58,.5))}
+.logo small{display:block;font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.18em;text-transform:uppercase}
+.navlinks{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.navlinks::-webkit-scrollbar{display:none}
+.navlinks a{color:var(--muted);text-decoration:none;font-size:13.5px;font-weight:600;padding:7px 12px;border-radius:9px;white-space:nowrap;transition:.2s}
+.navlinks a:hover{color:var(--gold);background:rgba(255,180,58,.08)}
+.navlinks a.on{color:#241300;background:linear-gradient(135deg,var(--gold),var(--amber2))}
+.badge00{font-size:11px;font-weight:800;color:var(--green);border:1px solid rgba(158,219,79,.4);padding:3px 8px;border-radius:20px;letter-spacing:.08em;white-space:nowrap}
+#btnSound{display:flex;align-items:center;gap:7px;background:var(--surface2);border:1px solid var(--line2);color:var(--gold);
+  font:600 12.5px inherit;padding:8px 13px;border-radius:10px;cursor:pointer;transition:.2s;white-space:nowrap}
+#btnSound:hover{border-color:var(--amber);box-shadow:var(--glow)}
+#btnSound.off{color:var(--dim)}
+/* ---- общее ---- */
+main{max-width:1460px;margin:0 auto;padding:0 clamp(14px,3vw,34px)}
+section{scroll-margin-top:84px}
+.overline{font-size:11px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:var(--amber);margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.overline::before{content:"";width:26px;height:2px;background:linear-gradient(90deg,var(--amber),transparent)}
+h1{font-size:clamp(34px,5.2vw,62px);line-height:1.06;font-weight:850;letter-spacing:-.02em}
+h1 .grad{background:linear-gradient(100deg,var(--gold) 10%,var(--amber) 45%,var(--copper) 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:clamp(24px,3vw,36px);font-weight:800;letter-spacing:-.015em;line-height:1.15;margin-bottom:14px}
+h3{font-size:17px;font-weight:750;margin-bottom:8px}
+p{color:#d9c9ac}
+.lead{font-size:clamp(15px,1.5vw,18px);color:var(--muted);max-width:640px}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.2,.7,.3,1),transform .7s cubic-bezier(.2,.7,.3,1);transition-delay:var(--d,0s)}
+.reveal.in{opacity:1;transform:none}
+/* ---- герой + стойка ---- */
+#bar{padding-top:96px}
+.hero{display:flex;flex-wrap:wrap;align-items:flex-end;gap:22px;justify-content:space-between;margin-bottom:26px}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.stat{font-size:12px;font-weight:700;color:var(--muted);background:var(--surface);border:1px solid var(--line);padding:5px 11px;border-radius:20px}
+.stat b{color:var(--gold)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:none;cursor:pointer;font:700 14.5px inherit;
+  padding:13px 22px;border-radius:12px;transition:.18s;text-decoration:none}
+.btn.pri{background:linear-gradient(135deg,var(--gold),var(--amber2));color:#2a1500;box-shadow:0 6px 22px rgba(224,137,0,.35)}
+.btn.pri:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(255,180,58,.45)}
+.btn.pri:active{transform:translateY(0) scale(.97)}
+.btn.pri.open{background:linear-gradient(135deg,var(--magenta),#c22b5e);color:#fff;box-shadow:0 6px 22px rgba(255,93,143,.35)}
+.btn.ghost{background:var(--surface);border:1px solid var(--line2);color:var(--text)}
+.btn.ghost:hover{border-color:var(--amber);color:var(--gold);box-shadow:var(--glow)}
+.btn.sm{padding:9px 14px;font-size:13px;border-radius:10px}
+.btn:focus-visible,button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.bar-grid{display:grid;grid-template-columns:420px minmax(0,1fr) 300px;gap:20px;align-items:start}
+.panel{background:linear-gradient(170deg,var(--surface),var(--bg1));border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.panel .phead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.phead h3{margin:0;font-size:14.5px}
+.phead .sub{font-size:11.5px;color:var(--dim);font-weight:600}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:10.5px;font-weight:800;letter-spacing:.06em;padding:4px 9px;border-radius:14px;text-transform:uppercase}
+.chip.auto{color:var(--cyan);background:rgba(79,214,207,.1);border:1px solid rgba(79,214,207,.35)}
+.chip.warn{color:#fff;background:var(--red);animation:pulse 1s infinite}
+.chip.pause{color:var(--magenta);background:rgba(255,93,143,.12);border:1px solid rgba(255,93,143,.4)}
+.chip.egg{color:var(--green);background:rgba(158,219,79,.1);border:1px solid rgba(158,219,79,.4)}
+@keyframes pulse{50%{opacity:.55}}
+.mugwrap{position:relative}
+#cMug{display:block;width:100%;height:auto;cursor:pointer}
+.mughint{position:absolute;left:14px;bottom:10px;font-size:10.5px;color:var(--dim);letter-spacing:.05em;pointer-events:none}
+/* ---- пульт ---- */
+.deck{position:sticky;top:84px}
+.deck .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:14px;max-height:calc(100vh - 110px);overflow-y:auto}
+fieldset{border:1px solid var(--line);border-radius:11px;padding:11px 12px 12px}
+legend{font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);padding:0 7px}
+.ctl{margin-bottom:10px}
+.ctl:last-child{margin-bottom:0}
+.ctl label{display:flex;justify-content:space-between;font-size:12.5px;font-weight:650;color:var(--muted);margin-bottom:5px}
+.ctl label .val{color:var(--gold);font-variant-numeric:tabular-nums;font-weight:750}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:4px;cursor:pointer;
+  background:linear-gradient(90deg,var(--amber2) var(--p,50%),var(--line) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,var(--gold),var(--amber2));border:2px solid #2a1500;box-shadow:0 0 10px rgba(255,180,58,.6);transition:.15s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2)}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--amber);border:2px solid #2a1500}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;font-weight:650;color:var(--muted);cursor:pointer;margin-bottom:9px}
+.switch:last-child{margin-bottom:0}
+.switch input{display:none}
+.switch .tr{width:38px;height:21px;border-radius:12px;background:var(--line);position:relative;transition:.2s;flex:none}
+.switch .tr::after{content:"";position:absolute;top:2.5px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--dim);transition:.2s}
+.switch input:checked+.tr{background:linear-gradient(90deg,var(--amber2),var(--amber))}
+.switch input:checked+.tr::after{left:19px;background:#2a1500}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.seg label{cursor:pointer}
+.seg input{display:none}
+.seg span{display:block;text-align:center;font-size:10.5px;font-weight:750;padding:7px 2px;border-radius:8px;border:1px solid var(--line);color:var(--muted);transition:.15s}
+.seg input:checked+span{background:linear-gradient(135deg,var(--gold),var(--amber2));color:#2a1500;border-color:transparent}
+.deckbtns{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.deckbtns .btn{justify-content:center;padding:9px 6px;font-size:12.5px}
+#btnSip{grid-column:1/-1;background:linear-gradient(135deg,var(--green),#5f9e2a);color:#122000}
+/* ---- показания и графики ---- */
+.readouts{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px}
+.ro{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:9px 12px}
+.ro .k{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.ro .v{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.25}
+.ro .u{font-size:11px;color:var(--muted);font-weight:600}
+.ro.h .v{color:var(--amber)} .ro.f .v{color:var(--cream)} .ro.q .v{color:var(--copper)}
+.ro.t .v{color:var(--cyan)} .ro.fit .v{color:var(--green)} .ro.sp .v{color:var(--red)}
+.charts{display:flex;flex-direction:column;gap:14px}
+.chart canvas{display:block;width:100%;height:210px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;font-weight:650;color:var(--muted)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.flows{padding:12px 16px 14px;display:flex;flex-direction:column;gap:9px}
+.flow{display:grid;grid-template-columns:110px 1fr 74px;align-items:center;gap:10px;font-size:12px;font-weight:650;color:var(--muted)}
+.flow .bar{height:10px;background:var(--bg0);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.flow .bar i{display:block;height:100%;border-radius:6px;transition:width .25s cubic-bezier(.2,.7,.3,1)}
+.flow .n{text-align:right;font-variant-numeric:tabular-nums;color:var(--text)}
+#bIn i{background:linear-gradient(90deg,var(--amber2),var(--gold))}
+#bOut i{background:linear-gradient(90deg,#8a4520,var(--copper))}
+#bSp i{background:linear-gradient(90deg,#a02820,var(--red))}
+.note{font-size:12px;color:var(--dim);padding:0 16px 13px}
+.note b{color:var(--cyan)}
+/* ---- журнал ---- */
+.chapter{padding:74px 0 8px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(20px,4vw,56px);align-items:start}
+.chapter .num{font-size:64px;font-weight:850;line-height:1;color:transparent;-webkit-text-stroke:1.5px var(--line2);margin-bottom:6px}
+.chapter p{margin-bottom:13px;font-size:15.5px}
+.chapter p b{color:var(--gold)}
+.trychip{display:inline-flex;align-items:center;gap:8px;margin-top:6px;background:var(--surface2);border:1px dashed var(--line2);
+  color:var(--gold);font:700 13px inherit;padding:10px 16px;border-radius:11px;cursor:pointer;transition:.2s}
+.trychip:hover{border-color:var(--amber);box-shadow:var(--glow);transform:translateX(4px)}
+.mathcard{background:linear-gradient(165deg,var(--surface2),var(--surface));border:1px solid var(--line2);border-left:4px solid var(--amber);
+  border-radius:var(--r);padding:20px 22px;margin-bottom:14px;position:relative;overflow:hidden}
+.mathcard::after{content:"";position:absolute;right:-40px;top:-40px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,rgba(255,180,58,.12),transparent 70%)}
+.mathcard .tag{font-size:10px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);margin-bottom:10px}
+.mathcard.green{border-left-color:var(--green)} .mathcard.green .tag{color:var(--green)}
+.mathcard.cyan{border-left-color:var(--cyan)}
+.mathcard .cap{font-size:12.5px;color:var(--muted);margin-top:10px}
+.math{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:clamp(18px,2vw,23px);color:var(--cream);
+  display:flex;align-items:center;flex-wrap:wrap;gap:.3em;line-height:1.4}
+.math .rm{font-style:normal}
+.mfrac{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;font-size:.82em;line-height:1.25}
+.mfrac>span:first-child{border-bottom:1.6px solid currentColor;padding:0 .3em .1em}
+.mfrac>span:last-child{padding:.1em .3em 0}
+.msqrt{display:inline-flex;align-items:stretch}
+.msqrt::before{content:"√";font-style:normal;transform:translateY(1px)}
+.msqrt>span{border-top:1.6px solid currentColor;padding:.08em .2em 0 .12em}
+.math sub,.math sup{font-size:.6em}
+.step{display:flex;gap:12px;margin-bottom:11px;font-size:14px;color:#d9c9ac}
+.step .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--surface2);border:1px solid var(--line2);
+  color:var(--amber);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:2px}
+/* ---- шпаргалка ---- */
+#cheat{padding:80px 0 30px}
+.table{width:100%;border-collapse:collapse;font-size:13.5px}
+.table th{font-size:10.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);text-align:left;padding:12px 14px;border-bottom:2px solid var(--line2)}
+.table td{padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:top;color:#d9c9ac}
+.table tr:hover td{background:rgba(255,180,58,.04)}
+.table .math{font-size:16.5px}
+.ttype{font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:12px;white-space:nowrap}
+.ttype.a{color:var(--amber);background:rgba(255,180,58,.1);border:1px solid rgba(255,180,58,.35)}
+.ttype.b{color:var(--green);background:rgba(158,219,79,.1);border:1px solid rgba(158,219,79,.35)}
+.ttype.c{color:var(--cyan);background:rgba(79,214,207,.1);border:1px solid rgba(79,214,207,.35)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+/* ---- футер, тосты ---- */
+footer{margin-top:70px;border-top:1px solid var(--line);padding:30px clamp(14px,3vw,34px) 40px;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;color:var(--dim);font-size:12.5px}
+footer .keys b{color:var(--muted);background:var(--surface2);border:1px solid var(--line);padding:2px 7px;border-radius:6px;font-size:11px;margin:0 2px}
+#toasts{position:fixed;left:18px;bottom:18px;z-index:99;display:flex;flex-direction:column;gap:9px;max-width:min(360px,86vw)}
+.toast{background:linear-gradient(135deg,var(--surface2),var(--surface));border:1px solid var(--line2);border-left:4px solid var(--amber);
+  color:var(--text);font-size:13.5px;font-weight:600;padding:12px 16px;border-radius:12px;box-shadow:0 10px 34px rgba(0,0,0,.55);
+  animation:tin .35s cubic-bezier(.2,.9,.3,1.2)}
+.toast.green{border-left-color:var(--green)} .toast.red{border-left-color:var(--red)} .toast.cyan{border-left-color:var(--cyan)}
+@keyframes tin{from{opacity:0;transform:translateX(-24px)}}
+.toast.out{opacity:0;transform:translateX(-24px);transition:.3s}
+/* ---- адаптив ---- */
+@media(max-width:1240px){
+  .bar-grid{grid-template-columns:400px minmax(0,1fr)}
+  .deck{grid-column:1/-1;position:static}
+  .deck .body{display:grid;grid-template-columns:repeat(3,1fr);max-height:none;align-items:start}
+  .deckbtns{grid-column:1/-1;grid-template-columns:repeat(6,1fr)}
+  #btnSip{grid-column:auto}
+}
+@media(max-width:900px){
+  .bar-grid{grid-template-columns:1fr}
+  .mugwrap{max-width:440px;margin:0 auto;width:100%}
+  .deck .body{grid-template-columns:1fr 1fr}
+  .deckbtns{grid-template-columns:repeat(3,1fr)}
+  .readouts{grid-template-columns:repeat(3,1fr)}
+  .chapter{grid-template-columns:1fr;padding-top:56px}
+  .navlinks a{padding:7px 9px;font-size:12.5px}
+  .badge00{display:none}
+}
+@media(max-width:560px){
+  .deck .body{grid-template-columns:1fr}
+  .readouts{grid-template-columns:repeat(2,1fr)}
+  .logo small{display:none}
+  #btnSound span{display:none}
+  .hero .cta{width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  .blob{animation:none}
+  .reveal{transition:none;opacity:1;transform:none}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<canvas id="cBg" aria-hidden="true"></canvas>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<div class="grain"></div>
+
+<nav>
+  <div class="logo" id="logo" title="Torricelli Bräu · Est. 1643">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M5 8h11v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V8z" stroke="#ffb43a" stroke-width="1.8"/><path d="M16 10h2.5a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H16" stroke="#ffb43a" stroke-width="1.8"/><path d="M5 8c0-2 1.4-3 2.6-3 .5-1.6 2.4-2.4 3.9-1.6C12.6 2.2 15 2.6 15.6 4.4 17 4.6 17.6 6.4 16 8H5z" fill="#f6e7c8"/></svg>
+    <div>Пенная лаборатория<small>ОДУ · Торричелли · распад</small></div>
+  </div>
+  <div class="navlinks">
+    <a href="#bar" data-sec="bar">Стойка</a>
+    <a href="#model" data-sec="model">Уровень</a>
+    <a href="#foam" data-sec="foam">Пена</a>
+    <a href="#equilibrium" data-sec="equilibrium">Равновесие</a>
+    <a href="#proof" data-sec="proof">Доказательство</a>
+    <a href="#cheat" data-sec="cheat">Шпаргалка</a>
+  </div>
+  <span class="badge00">0.0%</span>
+  <button id="btnSound" aria-pressed="true" title="Звук (M)">
+    <svg id="icoSnd" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path class="w1" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="w2" d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+    <span id="sndLabel">Звук вкл</span>
+  </button>
+</nav>
+
+<main>
+<!-- ================= СТОЙКА ================= -->
+<section id="bar">
+  <div class="hero">
+    <div class="reveal in">
+      <div class="overline">Обыкновенные дифференциальные уравнения</div>
+      <h1>Диффуры <span class="grad">в кружке</span></h1>
+      <p class="lead" style="margin-top:14px">Закон Торричелли против экспоненты: две строчки математики управляют струёй, уровнем и пеной. Автобармен уже работает — крути параметры и смотри, как решения перестраиваются вживую.</p>
+      <div class="stats">
+        <span class="stat"><b>2</b> ОДУ</span><span class="stat"><b>4</b> живых графика</span>
+        <span class="stat"><b>1</b> кружка</span><span class="stat"><b>0.0%</b> алкоголя</span>
+      </div>
+    </div>
+    <div class="cta reveal in" style="--d:.1s">
+      <button class="btn pri" id="btnPour">▶ Открыть кран</button>
+      <a class="btn ghost" href="#model">Читать модель ↓</a>
+    </div>
+  </div>
+
+  <div class="bar-grid">
+    <!-- кружка -->
+    <div class="panel mugwrap reveal in" style="--d:.15s">
+      <div class="phead">
+        <h3>Барная стойка</h3>
+        <div class="chips">
+          <span class="chip auto" id="chipAuto">автобармен</span>
+          <span class="chip pause" id="chipPause" hidden>пауза</span>
+          <span class="chip warn" id="chipSpill" hidden>перелив!</span>
+          <span class="chip egg" id="chipEgg" hidden>дегустатор</span>
+        </div>
+      </div>
+      <canvas id="cMug" width="420" height="560" aria-label="Интерактивная кружка: уровень и пена"></canvas>
+      <div class="mughint"> постучи по кружке 5 раз…</div>
+    </div>
+
+    <!-- графики -->
+    <div class="charts reveal in" style="--d:.2s">
+      <div class="readouts">
+        <div class="ro t"><div class="k">время</div><div class="v" id="rT">0.0</div><div class="u">с</div></div>
+        <div class="ro h"><div class="k">уровень h</div><div class="v" id="rH">0.0</div><div class="u">см</div></div>
+        <div class="ro f"><div class="k">пена f</div><div class="v" id="rF">0.0</div><div class="u">см</div></div>
+        <div class="ro q"><div class="k">истечение</div><div class="v" id="rQo">0</div><div class="u">мл/с</div></div>
+        <div class="ro fit"><div class="k">τ̂ по МНК</div><div class="v" id="rTau">—</div><div class="u">с</div></div>
+        <div class="ro sp"><div class="k">перелито</div><div class="v" id="rSpill">0</div><div class="u">мл</div></div>
+      </div>
+
+      <div class="panel chart">
+        <div class="phead"><h3>h(t) и пена — живая запись</h3>
+          <div class="legend"><span><i style="background:var(--amber)"></i>жидкость</span><span><i style="background:var(--cream)"></i>пена</span><span><i style="background:var(--cyan)"></i>h*</span><span><i style="background:var(--magenta)"></i>цель</span></div>
+        </div>
+        <canvas id="cStrip"></canvas>
+        <div class="note">Окно 60 с. Пунктир <b>h*</b> — равновесие автономного ОДУ: к нему сходятся все траектории при открытом кране и сливе.</div>
+      </div>
+
+      <div class="panel chart">
+        <div class="phead"><h3>Фазовая прямая: h′ = F(h)</h3><span class="sub" id="phaseNote"></span></div>
+        <canvas id="cPhase"></canvas>
+        <div class="note">Стрелки — направление движения. Там, где кривая пересекает ноль слева направо убывающе, — <b>устойчивое равновесие</b>: F′(h*) &lt; 0.</div>
+      </div>
+
+      <div class="panel chart">
+        <div class="phead"><h3>Логарифмический тест пены: ln f(t)</h3><span class="sub" id="logFit">закрой кран — начнётся замер</span></div>
+        <canvas id="cLog"></canvas>
+        <div class="note">Экспонента в логарифмических координатах — <b style="color:var(--green)">прямая</b>. Зелёная линия — МНК-аппроксимация: наклон = −1/τ. Сравни τ̂ с ползунком τ.</div>
+      </div>
+
+      <div class="panel chart">
+        <div class="phead"><h3>Веер решений: слив по Торричелли</h3><span class="sub">h(t) = (√h₀ − kt/2)²</span></div>
+        <canvas id="cFan"></canvas>
+        <div class="note">Каждая парабола касается нуля и остаётся там: кружка пустеет за <b>конечное</b> время t = 2√h₀/k — экспонента так не умеет. Зелёным — реальный слив.</div>
+      </div>
+
+      <div class="panel">
+        <div class="phead"><h3>Баланс потоков, мл/с</h3><span class="sub">A·h′ = Q<sub>вх</sub> − Q<sub>вых</sub></span></div>
+        <div class="flows">
+          <div class="flow"><span>Приток Q</span><div class="bar" id="bIn"><i style="width:0%"></i></div><span class="n" id="nIn">0</span></div>
+          <div class="flow"><span>Истечение μa√2gh</span><div class="bar" id="bOut"><i style="width:0%"></i></div><span class="n" id="nOut">0</span></div>
+          <div class="flow"><span>Через край</span><div class="bar" id="bSp"><i style="width:0%"></i></div><span class="n" id="nSp">0</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- пульт -->
+    <div class="panel deck reveal in" style="--d:.25s">
+      <div class="phead"><h3>Пульт бармена</h3><span class="sub">всё применяется сразу</span></div>
+      <div class="body">
+        <fieldset>
+          <legend>Кран</legend>
+          <div class="ctl"><label>Поток Q <span class="val" id="vQ">150 мл/с</span></label>
+            <input type="range" id="rngQ" min="20" max="260" step="5" value="150"></div>
+          <label class="switch">Автобармен (цикл сам)<input type="checkbox" id="swAuto" checked><span class="tr"></span></label>
+          <div class="ctl"><label>Цель налива <span class="val" id="vTarget">15 см</span></label>
+            <input type="range" id="rngTarget" min="6" max="17" step="0.5" value="15"></div>
+          <label class="switch">Слив в цикле<input type="checkbox" id="swCycle" checked><span class="tr"></span></label>
+        </fieldset>
+        <fieldset>
+          <legend>Слив · Торричелли</legend>
+          <label class="switch">Отверстие открыто<input type="checkbox" id="swDrain"><span class="tr"></span></label>
+          <div class="ctl"><label>Диаметр d <span class="val" id="vD">8 мм</span></label>
+            <input type="range" id="rngD" min="2" max="14" step="0.5" value="8"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Пена</legend>
+          <div class="ctl"><label>Время жизни τ <span class="val" id="vTau">12 с</span></label>
+            <input type="range" id="rngTau" min="3" max="40" step="1" value="12"></div>
+          <div class="ctl"><label>Пенистость β <span class="val" id="vBeta">0.12</span></label>
+            <input type="range" id="rngBeta" min="0.02" max="0.5" step="0.01" value="0.12"></div>
+          <div class="ctl"><label>Плотность пузырьков <span class="val" id="vBub">70%</span></label>
+            <input type="range" id="rngBub" min="0" max="100" step="5" value="70"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Среда</legend>
+          <div class="ctl"><label>Диаметр кружки <span class="val" id="vR">8 см</span></label>
+            <input type="range" id="rngR" min="6" max="11" step="0.5" value="8"></div>
+          <div class="ctl"><label>Гравитация g</label>
+            <div class="seg" id="segG">
+              <label><input type="radio" name="g" value="9.81" checked><span>Земля</span></label>
+              <label><input type="radio" name="g" value="1.62"><span>Луна</span></label>
+              <label><input type="radio" name="g" value="3.71"><span>Марс</span></label>
+              <label><input type="radio" name="g" value="24.79"><span>Юпитер</span></label>
+            </div></div>
+          <div class="ctl"><label>Скорость времени <span class="val" id="vSpeed">1×</span></label>
+            <input type="range" id="rngSpeed" min="0.25" max="4" step="0.25" value="1"></div>
+          <div class="ctl"><label>Громкость <span class="val" id="vVol">80%</span></label>
+            <input type="range" id="rngVol" min="0" max="100" step="5" value="80"></div>
+        </fieldset>
+        <div class="deckbtns">
+          <button class="btn ghost sm" id="btnPause">⏸ Пауза</button>
+          <button class="btn ghost sm" id="btnReset">↺ Сброс</button>
+          <button class="btn ghost sm" id="btnRand">🎲 Рецепт</button>
+          <button class="btn ghost sm" id="btnCsv">⬇ CSV</button>
+          <button class="btn ghost sm" id="btnPng">🖼 PNG</button>
+          <button class="btn sm" id="btnSip" hidden>🥂 Сделать глоток</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ГЛАВА 1 ================= -->
+<section id="model" class="chapter">
+  <div class="reveal">
+    <div class="num">01</div>
+    <div class="overline">Откуда берётся уравнение</div>
+    <h2>Уровень — это баланс объёма</h2>
+    <p>Кружка — цилиндр с площадью дна <b>A = πR²</b>. Объём жидкости V = A·h, значит скорость изменения уровня — это просто <b>производная объёма</b>, делённая на A. Всё, что нам нужно, — посчитать два потока.</p>
+    <div class="step"><span class="n">1</span><span><b>Приток.</b> Кран даёт постоянные Q мл/с, пока открыт. Это источник в уравнении.</span></div>
+    <div class="step"><span class="n">2</span><span><b>Отток.</b> Из отверстия внизу жидкость вылетает со скоростью Торричелли. Вывод — чистое сохранение энергии: потенциальная энергия столба переходит в кинетическую, mgh = ½mv², откуда v = √(2gh). Поправочный коэффициент μ ≈ 0.62 учитывает сжатие струи.</span></div>
+    <div class="step"><span class="n">3</span><span><b>Баланс.</b> A·h′ = Q − μa√(2gh). Разделили на A — получили автономное ОДУ первого порядка с разделяющимися переменными. Корень делает его нелинейным — и именно поэтому слив конечен по времени.</span></div>
+    <button class="trychip" data-preset="drain">🧪 На стойке: только слив, без крана →</button>
+  </div>
+  <div class="reveal" style="--d:.12s">
+    <div class="mathcard">
+      <div class="tag">ОДУ · автономное · разделяющиеся переменные</div>
+      <div class="math"><span class="mfrac"><span>dh</span><span>dt</span></span><span>=</span><span class="mfrac"><span>Q</span><span>A</span></span><span>−</span><span class="mfrac"><span>μa</span><span>A</span></span><span class="msqrt"><span>2gh</span></span></div>
+      <div class="cap">h — уровень, a — площадь отверстия, μ — коэффициент истечения. При закрытом кране Q = 0.</div>
+    </div>
+    <div class="mathcard green">
+      <div class="tag">Точное решение при Q = 0</div>
+      <div class="math"><span>h(t) = </span><span class="rm">(</span><span class="msqrt"><span>h₀</span></span><span>−</span><span class="mfrac"><span>k t</span><span>2</span></span><span class="rm">)</span><sup>2</sup><span class="rm">,</span>&nbsp;<span>k =</span><span class="mfrac"><span>μa</span><span>A</span></span><span class="msqrt"><span>2g</span></span></div>
+      <div class="cap">Разделяем переменные: dh/√h = −k dt → 2√h = 2√h₀ − kt. Пусто при t = 2√h₀/k — посмотри веер решений на стойке.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ГЛАВА 2 ================= -->
+<section id="foam" class="chapter">
+  <div class="reveal">
+    <div class="num">02</div>
+    <div class="overline">Газ с характером</div>
+    <h2>Появление и распад пены</h2>
+    <p>Пена — пузырьки газа, захваченные турбулентной струёй. Чем сильнее льёт кран, тем больше газа вовлекается: скорость рождения пены <b>пропорциональна тому же самому Q</b>, что стоит в уравнении уровня. Вот она, жёсткая связь двух ОДУ: один физический поток управляет обеими переменными.</p>
+    <p>Гибель устроена иначе. У каждого пузырька <b>одинаковая вероятность лопнуть</b> в следующую секунду — независимо от возраста. Если пузырьков N, то за dt лопается доля dt/τ: dN = −N·dt/τ. Это в точности закон радиоактивного распада, и решение — экспонента с периодом полураспада T½ = τ·ln2.</p>
+    <p>Итог: линейное неоднородное ОДУ первого порядка. Пока льём — пена стремится к плато f∞ = βQτ/A; кран закрыли — чистая экспонента вниз.</p>
+    <button class="trychip" data-preset="foam">🧪 На стойке: пенный удар (β = 0.35) →</button>
+  </div>
+  <div class="reveal" style="--d:.12s">
+    <div class="mathcard">
+      <div class="tag">ОДУ · линейное неоднородное 1-го порядка</div>
+      <div class="math"><span class="mfrac"><span>df</span><span>dt</span></span><span>=</span><span class="mfrac"><span>βQ</span><span>A</span></span><span>−</span><span class="mfrac"><span>f</span><span>τ</span></span></div>
+      <div class="cap">β — доля захваченного газа, τ — среднее время жизни пузырька. Источник включается и выключается вместе с краном.</div>
+    </div>
+    <div class="mathcard green">
+      <div class="tag">Решение · интегрирующий множитель e^(t/τ)</div>
+      <div class="math"><span>налив:</span>&nbsp;<span>f = f<sub>∞</sub></span><span class="rm">(1 − e</span><sup>−t/τ</sup><span class="rm">)</span><span class="rm">,</span>&nbsp;&nbsp;<span>пауза:</span>&nbsp;<span>f = f₀ e</span><sup>−t/τ</sup></div>
+      <div class="cap">Период полураспада пены T½ = τ ln 2 ≈ 0.693 τ. При τ = 12 с половина шапки исчезает за 8.3 с.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ГЛАВА 3 ================= -->
+<section id="equilibrium" class="chapter">
+  <div class="reveal">
+    <div class="num">03</div>
+    <div class="overline">Качественная теория</div>
+    <h2>Равновесие: сколько нальёт бесконечный кран</h2>
+    <p>Открой кран и слив одновременно. Уровень перестанет меняться, когда потоки сравняются: Q = μa√(2gh*). Это <b>точка покоя</b> автономного уравнения h′ = F(h).</p>
+    <p>Устойчива ли она? Смотрим производную: F′(h) = −k/(2√h) &lt; 0 всюду. Ниже h* функция F положительна — уровень растёт; выше — отрицательна — падает. Стрелки на фазовой прямой сходятся к h* с обеих сторон: <b>устойчивое равновесие</b>, аттрактор одномерной динамики.</p>
+    <p>А если h* выше края кружки? Равновесие недостижимо — система упирается в ограничение h = H, и избыток уходит через край. Красный индикатор на стойке — это тоже математика: граница области, где модель меняет вид.</p>
+    <button class="trychip" data-preset="eq">🧪 На стойке: погоня за h* (кран + слив) →</button>
+  </div>
+  <div class="reveal" style="--d:.12s">
+    <div class="mathcard cyan">
+      <div class="tag">Точка покоя · устойчивость по производной</div>
+      <div class="math"><span>h* =</span><span class="mfrac"><span>Q²</span><span>2g μ²a²</span></span><span class="rm">,</span>&nbsp;&nbsp;<span>F′(h*) = −</span><span class="mfrac"><span>k</span><span>2<span class="msqrt"><span>h*</span></span></span></span><span>&lt; 0</span></div>
+      <div class="cap">Квадратичная зависимость от Q: удвоил поток — равновесный уровень вырос вчетверо. Попробуй ползунок Q и следи за бирюзовым пунктиром.</div>
+    </div>
+    <div class="mathcard">
+      <div class="tag">Фазовая прямая</div>
+      <div class="math"><span>h′ &gt; 0</span>&nbsp;<span class="rm">при</span>&nbsp;<span>h &lt; h*</span><span class="rm">;</span>&nbsp;&nbsp;<span>h′ &lt; 0</span>&nbsp;<span class="rm">при</span>&nbsp;<span>h &gt; h*</span></div>
+      <div class="cap">Знак F(h) полностью задаёт поведение решения — решать уравнение для этого не нужно. В этом сила качественного анализа.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ГЛАВА 4 ================= -->
+<section id="proof" class="chapter">
+  <div class="reveal">
+    <div class="num">04</div>
+    <div class="overline">Экспериментальная проверка</div>
+    <h2>Доказательство: выпрями экспоненту</h2>
+    <p>Модель — не вера, а проверяемое утверждение. Если пена действительно распадается по f = f₀e^(−t/τ), то <b>ln f = ln f₀ − t/τ</b> — прямая с наклоном −1/τ. Любое отклонение от экспоненты искривило бы график.</p>
+    <p>Панель «логарифмический тест» делает это автоматически: как только кран закрывается, сайт собирает точки (t, ln f), строит МНК-прямую и выдаёт оценку τ̂ вместе с коэффициентом детерминации R².</p>
+    <p><b>Проверь сам:</b> поставь τ = 25 с, дай автобармену налить и закрыться — τ̂ сойдётся к 25 с, R² ≈ 1.000. Поменяй τ на 6 с — прямая станет круче, оценка перестроится. Уравнение предсказывает测量, измерение подтверждает уравнение. Круг замкнулся.</p>
+    <button class="trychip" data-preset="test">🧪 На стойке: тест на экспоненту (τ = 25) →</button>
+  </div>
+  <div class="reveal" style="--d:.12s">
+    <div class="mathcard green">
+      <div class="tag">Линеаризация · метод наименьших квадратов</div>
+      <div class="math"><span class="rm">ln</span><span>f = </span><span class="rm">ln</span><span>f₀ −</span><span class="mfrac"><span>1</span><span>τ</span></span><span>· t</span><span class="rm">,</span>&nbsp;&nbsp;<span>τ̂ = −</span><span class="mfrac"><span>1</span><span>наклон</span></span></div>
+      <div class="cap">Наклон прямой оценивается по Σ(x−x̄)(y−ȳ)/Σ(x−x̄)². R² → 1 означает: экспонента объясняет данные полностью.</div>
+    </div>
+    <div class="mathcard">
+      <div class="tag">Контрпример рядом</div>
+      <div class="math"><span class="msqrt"><span>h</span></span><span>&nbsp;слив: парабола,</span>&nbsp;&nbsp;<span>f: экспонента</span></div>
+      <div class="cap">Слив по Торричелли заканчивается за конечное время, экспонента — никогда. Лог-тест для слива прямой не даст: два разных закона живут в одной кружке.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ШПАРГАЛКА ================= -->
+<section id="cheat">
+  <div class="reveal">
+    <div class="overline">Для защиты проекта</div>
+    <h2>Шпаргалка: всё в одной таблице</h2>
+    <div class="tablewrap">
+      <table class="table">
+        <thead><tr><th>Процесс</th><th>Уравнение</th><th>Тип</th><th>Решение / факт</th></tr></thead>
+        <tbody>
+          <tr><td><b style="color:var(--amber)">Уровень h</b><br>баланс объёма</td>
+            <td><span class="math">h′ = <span class="mfrac"><span>Q</span><span>A</span></span> − k<span class="msqrt"><span>h</span></span></span></td>
+            <td><span class="ttype a">автономное, разделяющиеся</span></td>
+            <td>при Q=0: h=(√h₀−kt/2)², пусто за t=2√h₀/k</td></tr>
+          <tr><td><b style="color:var(--cream)">Пена f</b><br>рождение − распад</td>
+            <td><span class="math">f′ = <span class="mfrac"><span>βQ</span><span>A</span></span> − <span class="mfrac"><span>f</span><span>τ</span></span></span></td>
+            <td><span class="ttype b">линейное неоднородное</span></td>
+            <td>f∞(1−e^(−t/τ)) при наливе; f₀e^(−t/τ) на паузе; T½=τln2</td></tr>
+          <tr><td><b style="color:var(--cyan)">Равновесие h*</b></td>
+            <td><span class="math">F(h*) = 0</span></td>
+            <td><span class="ttype c">качественный анализ</span></td>
+            <td>h*=Q²/(2gμ²a²); F′(h*)&lt;0 ⇒ устойчиво</td></tr>
+          <tr><td><b style="color:var(--green)">Проверка τ</b></td>
+            <td><span class="math"><span class="rm">ln</span> f = <span class="rm">ln</span> f₀ − t/τ</span></td>
+            <td><span class="ttype b">МНК-идентификация</span></td>
+            <td>прямая в лог-координатах; τ̂ = −1/наклон, R²→1</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div>Пенная лаборатория · учебная модель для семинара по ОДУ · вся жидкость виртуальная · <b style="color:var(--green)">0.0%</b></div>
+  <div class="keys"><b>Space</b> кран · <b>P</b> пауза · <b>M</b> звук · <b>R</b> сброс · 🥚 постучи по кружке 5 раз</div>
+</footer>
+<div id="toasts"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   ПЕННАЯ ЛАБОРАТОРИЯ · один файл, ноль зависимостей
+   Физика: A·h' = Q − μa√(2gh)   (Торричелли, RK4)
+           f' = βQ/A − f/τ       (точное решение шага)
+   ============================================================ */
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const H_MUG=20, MU=0.62;
+
+/* ---------- параметры и состояние ---------- */
+const P={Q:150,d:8,tau:12,beta:0.12,R:4,g:9.81,target:15,speed:1,bub:0.7,vol:0.8,
+         drain:false,auto:true,cycle:true,tap:false};
+const S={t:0,h:0,f:0,paused:false,muted:false,egg:false,sips:0,sipT:0,tilt:0,
+  autoState:"pour",settleT:0,waitT:0,spillL:0,spillF:0,spillRate:0,
+  qi:0,qo:0,prevTap:false,seg:null,trace:null,confetti:[],clicks:[]};
+const hist=[]; let recT=0,segT=0,trT=0;
+const A=()=>Math.PI*P.R*P.R;
+const aHole=()=>Math.PI*Math.pow(P.d/20,2);
+const kOf=()=>MU*aHole()*Math.sqrt(2*P.g*100)/A();
+const hStar=()=>P.Q*P.Q/(2*P.g*100*MU*MU*aHole()*aHole());
+const D={k:kOf(),q:0,slope:-1/12}; // отображаемые (плавно догоняют)
+
+/* ---------- тосты ---------- */
+function toast(msg,cls="",ms=3400){
+  const el=document.createElement("div");el.className="toast "+cls;el.textContent=msg;
+  $("toasts").appendChild(el);
+  setTimeout(()=>{el.classList.add("out");setTimeout(()=>el.remove(),350)},ms);
+}
+
+/* ---------- звук: чистый синтез ---------- */
+let AC=null,master,gPour,gDrain,gFizz,gSpill,bpPour,nextBlip=0,nextPop=0;
+function noiseBuf(){const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b;}
+function initAudio(){
+  if(AC)return; try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
+  master=AC.createGain();master.gain.value=S.muted?0:P.vol;master.connect(AC.destination);
+  const mk=(type,f,q)=>{const s=AC.createBufferSource();s.buffer=noiseBuf();s.loop=true;
+    const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;
+    const g=AC.createGain();g.gain.value=0;s.connect(fl);fl.connect(g);g.connect(master);s.start();return{fl,g};};
+  const p=mk("bandpass",700,1.1);bpPour=p.fl;gPour=p.g;
+  gDrain=mk("lowpass",420,.8).g;
+  gFizz=mk("highpass",4200,.7).g;
+  gSpill=mk("lowpass",900,.8).g;
+}
+function blip(f0,f1,dur,vol,type="sine"){
+  if(!AC||S.muted)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
+  o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(f1,1),t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.02);
+}
+const uiClick=()=>blip(1300,700,.05,.06,"triangle");
+function clink(){blip(2150,2050,.5,.14);blip(3180,3050,.42,.1);setTimeout(()=>blip(2600,2500,.4,.1),120);}
+function glug(){[0,140,300].forEach((d,i)=>setTimeout(()=>blip(420-i*90,180,.14,.16),d));}
+function audioFrame(){
+  if(!AC)return;const ct=AC.currentTime,on=S.paused?0:1;
+  const pour=on*(P.tap?clamp(P.Q/260,0,1)*.5:0);
+  gPour.gain.setTargetAtTime(pour,ct,.08);
+  bpPour.frequency.setTargetAtTime(480+S.h*55+S.f*18,ct,.1);
+  gDrain.gain.setTargetAtTime(on*clamp(S.qo/120,0,1)*.3,ct,.1);
+  gFizz.gain.setTargetAtTime(on*clamp(S.f/6,0,1)*.05,ct,.15);
+  gSpill.gain.setTargetAtTime(on*clamp(S.spillRate/60,0,1)*.35,ct,.06);
+  if(P.tap&&!S.paused&&ct>nextBlip){blip(280+S.h*22+Math.random()*80,520+S.h*26,.09,.09);
+    nextBlip=ct+.09+Math.random()*.1;}
+  if(S.f>.25&&!S.paused&&ct>nextPop){blip(1700+Math.random()*900,900,.02,.03,"square");
+    nextPop=ct+clamp(P.tau/(S.f*8+1),.05,.6)*Math.random();}
+}
+window.addEventListener("pointerdown",()=>{initAudio();if(AC&&AC.state==="suspended")AC.resume();},{once:false});
+
+/* ---------- физика ---------- */
+function deriv(h,qi){return qi/A()-kOf()*Math.sqrt(Math.max(h,0));}
+function step(dt){
+  const qi=P.tap?P.Q:0;
+  // RK4 по h
+  const k1=deriv(S.h,qi),k2=deriv(S.h+dt*k1/2,qi),k3=deriv(S.h+dt*k2/2,qi),k4=deriv(S.h+dt*k3,qi);
+  S.h=Math.max(0,S.h+dt*(k1+2*k2+2*k3+k4)/6);
+  // точный шаг по f
+  const src=P.beta*qi/A();
+  S.f=S.f*Math.exp(-dt/P.tau)+src*P.tau*(1-Math.exp(-dt/P.tau));
+  // глоток (пасхалка): dV/dt = −λV
+  if(S.sipT>0){S.h*=Math.exp(-.4*dt);S.f*=Math.exp(-1.4*dt);S.sipT-=dt;}
+  S.qo=(P.drain&&S.h>0)?MU*aHole()*Math.sqrt(2*P.g*100*S.h):0;
+  S.qi=qi;
+  // перелив через край
+  let sr=0;const tot=S.h+S.f;
+  if(tot>H_MUG){let over=tot-H_MUG;
+    if(S.f>=over){S.f-=over;S.spillF+=over*A();sr=over*A()/dt;}
+    else{over-=S.f;S.spillF+=S.f*A();S.f=0;S.h-=over;S.spillL+=over*A();sr=(over*A())/dt+0;}
+  }
+  S.spillRate=lerp(S.spillRate,sr,.2);
+  S.t+=dt;
+  // автобармен
+  if(P.auto){
+    if(S.autoState==="pour"){P.tap=true;P.drain=false;
+      if(S.h+S.f>=P.target){P.tap=false;S.autoState="settle";S.settleT=0;}}
+    else if(S.autoState==="settle"){S.settleT+=dt;
+      if(S.f<.35||S.settleT>7){if(P.cycle&&S.h>.3){S.autoState="drain";P.drain=true;}
+        else{S.autoState="wait";S.waitT=0;}}}
+    else if(S.autoState==="drain"){if(S.h<=.15){P.drain=false;S.autoState="wait";S.waitT=0;}}
+    else{S.waitT+=dt;if(S.waitT>.9)S.autoState="pour";}
+  }
+  // сегмент распада для лог-теста
+  if(S.prevTap&&!P.tap&&S.f>.2){S.seg={t0:S.t,f0:S.f,pts:[],done:false};segT=0;}
+  if(P.tap&&S.seg&&!S.seg.done)S.seg=null;
+  if(S.seg&&!S.seg.done&&!P.tap){segT+=dt;
+    if(segT>=.1){segT=0;if(S.f>.04)S.seg.pts.push([S.t-S.seg.t0,S.f]);else S.seg.done=true;}}
+  S.prevTap=P.tap;
+  // трасса слива для веера
+  if(P.drain&&!P.tap&&S.h>.05){if(!S.trace||S.trace.live===false){S.trace={t0:S.t,pts:[],live:true};trT=0;}
+    trT+=dt;if(trT>=.15){trT=0;S.trace.pts.push([S.t-S.trace.t0,S.h]);if(S.trace.pts.length>500)S.trace.pts.shift();}}
+  else if(S.trace)S.trace.live=false;
+  // запись
+  recT+=dt;if(recT>=1/30){recT=0;hist.push({t:S.t,h:S.h,f:S.f,qi:S.qi,qo:S.qo});
+    if(hist.length>4200)hist.shift();}
+}
+function fitSeg(){
+  const s=S.seg;if(!s||s.pts.length<6)return null;
+  let n=s.pts.length,sx=0,sy=0;s.pts.forEach(p=>{sx+=p[0];sy+=Math.log(p[1]);});
+  const mx=sx/n,my=sy/n;let num=0,den=0;
+  s.pts.forEach(p=>{const x=p[0]-mx;num+=x*(Math.log(p[1])-my);den+=x*x;});
+  if(den<1e-9)return null;const slope=num/den;if(slope>=-1e-5)return null;
+  let ssr=0,sst=0;s.pts.forEach(p=>{const y=Math.log(p[1]),yh=my+slope*(p[0]-mx);ssr+=(y-yh)**2;sst+=(y-my)**2;});
+  return{slope,tau:-1/slope,r2:sst>1e-9?1-ssr/sst:1,inter:my-slope*mx};
+}
+
+/* ---------- холсты ---------- */
+const DPR=Math.min(devicePixelRatio||1,2);
+function fit(cv){const r=cv.getBoundingClientRect(),w=Math.max(r.width,10),h=cv.classList.contains("chartcv")?210:(cv.id==="cMug"?r.width*560/420:r.height);
+  cv.width=Math.round(w*DPR);cv.height=Math.round((cv.id==="cMug"?w*560/420:(cv.id==="cBg"?innerHeight:210))*DPR);
+  cv.style.height=(cv.id==="cMug"?w*560/420:(cv.id==="cBg"?innerHeight:210))+"px";
+  const ctx=cv.getContext("2d");ctx.setTransform(DPR,0,0,DPR,0,0);return ctx;}
+let mctx,sctx,pctx,lctx,fctx,bctx,MW=420,MH=560;
+function resizeAll(){
+  bctx=fit($("cBg"));
+  mctx=fit($("cMug"));MW=$("cMug").getBoundingClientRect().width;MH=MW*560/420;
+  sctx=fit($("cStrip"));pctx=fit($("cPhase"));lctx=fit($("cLog"));fctx=fit($("cFan"));
+}
+addEventListener("resize",resizeAll);
+
+/* ---------- фоновые пузыри ---------- */
+const bgB=Array.from({length:34},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*2.6,v:8+Math.random()*20,a:.04+Math.random()*.12,w:Math.random()*6.28}));
+let bgAcc=0;
+function drawBg(dt){
+  bgAcc+=dt;if(bgAcc<1/30)return;const d=bgAcc;bgAcc=0;
+  const w=innerWidth,h=innerHeight;bctx.clearRect(0,0,w,h);
+  bgB.forEach(b=>{b.y-=b.v*d/h;b.w+=d;if(b.y<-.02){b.y=1.02;b.x=Math.random();}
+    bctx.beginPath();bctx.arc(b.x*w+Math.sin(b.w)*6,b.y*h,b.r,0,7);
+    bctx.fillStyle=`rgba(255,190,90,${b.a})`;bctx.fill();});
+}
+
+/* ---------- кружка ---------- */
+const liqB=[],foamSeed=[];for(let i=0;i<70;i++)foamSeed.push({u:Math.random(),v:Math.random(),r:2+Math.random()*4.5,ph:Math.random()*6.28});
+const drops=Array.from({length:14},(_,i)=>({u:(i*0.618)%1,v:(i*0.377)%1,r:1+((i*7)%3)}));
+function drawMug(now){
+  const c=mctx,W=MW,Hh=MH,sc=W/420;c.save();c.scale(sc,sc);
+  c.clearRect(0,0,420,560);
+  // атмосфера: стена, лампа, стойка
+  let g=c.createLinearGradient(0,0,0,560);g.addColorStop(0,"#1b110a");g.addColorStop(.75,"#140c07");g.addColorStop(1,"#0d0805");
+  c.fillStyle=g;c.fillRect(0,0,420,560);
+  g=c.createRadialGradient(220,40,10,220,180,320);g.addColorStop(0,"rgba(255,190,90,.14)");g.addColorStop(1,"transparent");
+  c.fillStyle=g;c.fillRect(0,0,420,560);
+  // стойка
+  g=c.createLinearGradient(0,505,0,560);g.addColorStop(0,"#4a2e17");g.addColorStop(.12,"#3a2412");g.addColorStop(1,"#20130a");
+  c.fillStyle=g;c.fillRect(0,505,420,55);
+  c.strokeStyle="rgba(0,0,0,.35)";for(let x=30;x<420;x+=78){c.beginPath();c.moveTo(x,507);c.lineTo(x-14,560);c.stroke();}
+  c.fillStyle="rgba(255,200,120,.07)";c.fillRect(0,505,420,3);
+  // лужа
+  const puddle=clamp((S.spillL+S.spillF)/300,0,1);
+  if(puddle>0.01){c.beginPath();c.ellipse(220,512,40+puddle*130,5+puddle*5,0,0,7);
+    c.fillStyle="rgba(224,137,0,.4)";c.fill();}
+  // наклон при глотке
+  S.tilt=S.sipT>0?-.16*Math.sin(Math.PI*clamp(1-S.sipT/.8,0,1)):lerp(S.tilt,0,.15);
+  c.save();c.translate(220,500);c.rotate(S.tilt);c.translate(-220,-500);
+  const Ssc=18.7,yBase=500,x0=120,x1=320,yTop=126;
+  const yLiq=yBase-S.h*Ssc,yFoam=yBase-(S.h+S.f)*Ssc;
+  // линейка
+  c.strokeStyle="#54371f";c.fillStyle="#7d6749";c.font="10px ui-sans-serif";c.textAlign="right";
+  for(let cm=0;cm<=20;cm++){const y=yBase-cm*Ssc,maj=cm%5===0;
+    c.beginPath();c.moveTo(maj?86:92,y);c.lineTo(98,y);c.stroke();
+    if(maj)c.fillText(cm,82,y+3);}
+  // цель и h*
+  c.setLineDash([5,4]);c.strokeStyle="rgba(255,93,143,.75)";
+  c.beginPath();c.moveTo(x0-6,yBase-P.target*Ssc);c.lineTo(x1+6,yBase-P.target*Ssc);c.stroke();
+  if(P.tap&&P.drain){const hs=hStar();if(hs<H_MUG){c.strokeStyle="rgba(79,214,207,.8)";
+    c.beginPath();c.moveTo(x0-6,yBase-hs*Ssc);c.lineTo(x1+6,yBase-hs*Ssc);c.stroke();}}
+  c.setLineDash([]);
+  // содержимое (клип)
+  c.save();c.beginPath();c.roundRect(x0+8,yTop,184,yBase-yTop-6,10);c.clip();
+  if(S.h>0.02){
+    g=c.createLinearGradient(0,yLiq,0,yBase);g.addColorStop(0,"#ffcf5e");g.addColorStop(.5,"#f0a12c");g.addColorStop(1,"#b05e10");
+    c.fillStyle=g;c.fillRect(x0,yLiq,200,yBase-yLiq);
+    // пузырьки в жидкости
+    if(P.tap&&liqB.length<90&&Math.random()<.7)liqB.push({x:x0+20+Math.random()*160,y:yBase-8,r:1+Math.random()*2.4,v:26+Math.random()*46,w:Math.random()*6.28});
+    if(Math.random()<.25&&S.h>2)liqB.push({x:x0+30+Math.random()*140,y:yBase-8,r:.8+Math.random()*1.8,v:18+Math.random()*30,w:Math.random()*6.28});
+    for(let i=liqB.length-1;i>=0;i--){const b=liqB[i];b.y-=b.v/60;b.w+=.12;
+      if(b.y<yLiq+3){liqB.splice(i,1);continue;}
+      c.beginPath();c.arc(b.x+Math.sin(b.w)*2.4,b.y,b.r,0,7);
+      c.fillStyle="rgba(255,240,200,.5)";c.fill();}
+    c.beginPath();c.ellipse(220,yLiq,92,4,0,0,7);c.fillStyle="rgba(255,235,180,.5)";c.fill();
+  }
+  // пена
+  if(S.f>0.03){
+    g=c.createLinearGradient(0,yFoam,0,yLiq);g.addColorStop(0,"#fdf6e4");g.addColorStop(1,"#ecd9b4");
+    c.fillStyle=g;c.fillRect(x0,yFoam,200,yLiq-yFoam+2);
+    const n=Math.round(foamSeed.length*P.bub);
+    for(let i=0;i<n;i++){const b=foamSeed[i];
+      const bx=x0+10+b.u*180,by=yFoam+3+b.v*Math.max(yLiq-yFoam-6,2),rr=b.r*clamp(S.f/1.2,.4,1);
+      const jig=Math.sin(now/700+b.ph)*.8;
+      c.beginPath();c.arc(bx+jig,by,rr,0,7);c.fillStyle="rgba(255,255,255,.55)";c.fill();
+      c.beginPath();c.arc(bx+jig-rr*.3,by-rr*.3,rr*.35,0,7);c.fillStyle="rgba(255,255,255,.9)";c.fill();}
+    // шапка
+    for(let x=x0+8;x<x1-4;x+=15){c.beginPath();c.arc(x,yFoam+2,8+Math.sin(x)*2,Math.PI,0);
+      c.fillStyle="#fdf6e4";c.fill();}
+  }
+  // перелив-плёнка
+  if(S.spillRate>1){c.fillStyle="rgba(240,161,44,.75)";
+    c.fillRect(x0+2,yTop+4,7,60);c.fillRect(x1-9,yTop+4,7,60);}
+  c.restore();
+  // стекло
+  c.lineWidth=6;c.strokeStyle="rgba(255,255,255,.16)";
+  c.beginPath();c.roundRect(x0,yTop-8,200,yBase-yTop+8,14);c.stroke();
+  c.lineWidth=13;c.strokeStyle="rgba(255,255,255,.14)";
+  c.beginPath();c.moveTo(x1+3,190);c.bezierCurveTo(x1+52,200,x1+52,330,x1+3,340);c.stroke();
+  c.lineWidth=5;c.strokeStyle="rgba(255,255,255,.08)";
+  c.beginPath();c.moveTo(x1+3,205);c.bezierCurveTo(x1+38,214,x1+38,316,x1+3,325);c.stroke();
+  g=c.createLinearGradient(x0+14,0,x0+44,0);g.addColorStop(0,"rgba(255,255,255,.14)");g.addColorStop(1,"transparent");
+  c.fillStyle=g;c.fillRect(x0+14,yTop,30,yBase-yTop-10);
+  drops.forEach(d=>{c.beginPath();c.arc(x0+12+d.u*176,yTop+20+d.v*330,d.r,0,7);
+    c.fillStyle="rgba(255,255,255,.12)";c.fill();});
+  // этикетка
+  c.fillStyle="rgba(246,231,200,.94)";c.beginPath();c.roundRect(150,306,140,62,8);c.fill();
+  c.strokeStyle="#c96f2e";c.lineWidth=2;c.stroke();
+  c.fillStyle="#3a2412";c.textAlign="center";c.font="700 17px Georgia";c.fillText("TORRICELLI",220,330);
+  c.font="700 10px ui-sans-serif";c.fillStyle="#8a5a1c";c.fillText("B R Ä U  ·  0.0%",220,346);
+  c.fillStyle="#5f9e2a";c.beginPath();c.ellipse(220,357,7,4,0,0,7);c.fill();
+  c.beginPath();c.ellipse(214,355,5,3,-.6,0,7);c.fill();c.beginPath();c.ellipse(226,355,5,3,.6,0,7);c.fill();
+  // кран
+  const brass=c.createLinearGradient(196,0,244,0);brass.addColorStop(0,"#8a5a1c");brass.addColorStop(.5,"#e8b558");brass.addColorStop(1,"#8a5a1c");
+  c.fillStyle=brass;c.fillRect(212,0,16,58);
+  c.beginPath();c.roundRect(198,54,44,34,7);c.fill();
+  c.beginPath();c.moveTo(212,88);c.lineTo(228,88);c.lineTo(224,98);c.lineTo(216,98);c.closePath();c.fill();
+  const lever=P.tap?-0.85:0;D.lever=lerp(D.lever||0,lever,.2);
+  c.save();c.translate(240,62);c.rotate(D.lever);
+  c.fillStyle=brass;c.fillRect(-3,-34,6,36);c.beginPath();c.arc(0,-36,7,0,7);c.fill();c.restore();
+  // струя
+  if(P.tap){
+    const yEnd=S.f>.05?yFoam:yLiq,w0=2.6+P.Q/55;
+    c.beginPath();c.moveTo(220-w0/2,98);
+    for(let y=98;y<=yEnd;y+=8)c.lineTo(220-w0/2*(1-.25*(y-98)/Math.max(yEnd-98,1))+Math.sin(now/60+y/9)*1.2,y);
+    for(let y=yEnd;y>=98;y-=8)c.lineTo(220+w0/2*(1-.25*(y-98)/Math.max(yEnd-98,1))+Math.sin(now/60+y/9)*1.2,y);
+    c.closePath();c.fillStyle="rgba(255,205,94,.92)";c.fill();
+    for(let i=0;i<3;i++){const sy=yEnd-4-Math.random()*10;
+      c.beginPath();c.arc(220+(Math.random()-.5)*26,sy,1.4+Math.random()*1.6,0,7);
+      c.fillStyle="rgba(255,225,150,.8)";c.fill();}
+    c.beginPath();c.ellipse(220,yEnd,16+Math.sin(now/90)*3,3.4,0,0,7);c.fillStyle="rgba(255,240,200,.55)";c.fill();
+  }
+  c.restore(); // наклон
+  // слив
+  if(P.drain&&S.h>.02){
+    const w=1.2+Math.sqrt(S.h)*1.15;
+    c.fillStyle="#8a5a1c";c.fillRect(214,500,12,10);
+    c.beginPath();c.moveTo(220-w/2,510);c.lineTo(220+w/2,510);c.lineTo(220+w*.35,548);c.lineTo(220-w*.35,548);c.closePath();
+    c.fillStyle="rgba(240,161,44,.85)";c.fill();
+    c.beginPath();c.ellipse(220,550,10+Math.sqrt(S.h)*2,3,0,0,7);c.fillStyle="rgba(224,137,0,.5)";c.fill();
+  } else {c.fillStyle="#54371f";c.fillRect(214,500,12,8);}
+  // конфетти-пузыри
+  for(let i=S.confetti.length-1;i>=0;i--){const p=S.confetti[i];
+    p.x+=p.vx;p.y+=p.vy;p.vy-=.05;p.life-=1/60;
+    if(p.life<=0){S.confetti.splice(i,1);continue;}
+    c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.strokeStyle=`rgba(255,215,106,${p.life})`;c.lineWidth=1.5;c.stroke();}
+  c.restore();
+}
+
+/* ---------- графики: общие оси ---------- */
+function axes(c,w,h,pad,xmax,ymax,xlab,ylab,xt,yt){
+  c.clearRect(0,0,w,h);
+  c.strokeStyle="#3e2a19";c.lineWidth=1;c.fillStyle="#7d6749";c.font="10px ui-sans-serif";
+  const X=v=>pad.l+(w-pad.l-pad.r)*v/xmax, Y=v=>h-pad.b-(h-pad.t-pad.b)*v/ymax;
+  xt.forEach(v=>{const x=X(v);c.beginPath();c.moveTo(x,pad.t);c.lineTo(x,h-pad.b);c.strokeStyle="rgba(62,42,25,.55)";c.stroke();
+    c.textAlign="center";c.fillText(v,x,h-pad.b+13);});
+  yt.forEach(v=>{const y=Y(v);c.beginPath();c.moveTo(pad.l,y);c.lineTo(w-pad.r,y);c.strokeStyle="rgba(62,42,25,.55)";c.stroke();
+    c.textAlign="right";c.fillText(v,pad.l-5,y+3);});
+  c.strokeStyle="#54371f";c.beginPath();c.moveTo(pad.l,pad.t);c.lineTo(pad.l,h-pad.b);c.lineTo(w-pad.r,h-pad.b);c.stroke();
+  c.textAlign="left";c.fillStyle="#b49b7c";c.fillText(xlab,w-pad.r-26,h-pad.b+13);c.fillText(ylab,pad.l+4,pad.t+9);
+  return{X,Y};
+}
+function head(c,x,y,col){c.beginPath();c.arc(x,y,4,0,7);c.fillStyle=col;c.fill();
+  c.beginPath();c.arc(x,y,8,0,7);c.fillStyle=col.replace(")",",.25)").replace("rgb","rgba");c.fill();}
+
+function drawStrip(){
+  const cv=$("cStrip"),w=cv.width/DPR,h=cv.height/DPR;
+  const t1=Math.max(S.t,60),t0=t1-60;
+  const{X,Y}=axes(sctx,w,h,{l:34,r:12,t:12,b:22},60,22,"t, с","см",
+    [0,10,20,30,40,50,60],[0,5,10,15,20]);
+  const c=sctx;
+  // край
+  c.setLineDash([4,4]);c.strokeStyle="rgba(255,84,73,.6)";
+  c.beginPath();c.moveTo(X(0),Y(H_MUG));c.lineTo(X(60),Y(H_MUG));c.stroke();
+  // цель
+  c.strokeStyle="rgba(255,93,143,.65)";
+  c.beginPath();c.moveTo(X(0),Y(P.target));c.lineTo(X(60),Y(P.target));c.stroke();
+  // h*
+  if(P.tap&&P.drain){const hs=hStar();if(hs<22){c.strokeStyle="rgba(79,214,207,.8)";
+    c.beginPath();c.moveTo(X(0),Y(hs));c.lineTo(X(60),Y(hs));c.stroke();}}
+  c.setLineDash([]);
+  const pts=hist.filter(p=>p.t>=t0);if(pts.length<2)return;
+  const px=p=>X(p.t-t0);
+  // жидкость
+  c.beginPath();c.moveTo(px(pts[0]),Y(0));
+  pts.forEach(p=>c.lineTo(px(p),Y(p.h)));c.lineTo(px(pts[pts.length-1]),Y(0));c.closePath();
+  let g=c.createLinearGradient(0,Y(20),0,Y(0));g.addColorStop(0,"rgba(255,180,58,.5)");g.addColorStop(1,"rgba(224,137,0,.08)");
+  c.fillStyle=g;c.fill();
+  c.beginPath();pts.forEach((p,i)=>i?c.lineTo(px(p),Y(p.h)):c.moveTo(px(p),Y(p.h)));
+  c.strokeStyle="#ffb43a";c.lineWidth=2;c.stroke();
+  // пена (верх = h+f)
+  c.beginPath();pts.forEach((p,i)=>i?c.lineTo(px(p),Y(p.h+p.f)):c.moveTo(px(p),Y(p.h+p.f)));
+  for(let i=pts.length-1;i>=0;i--)c.lineTo(px(pts[i]),Y(pts[i].h));c.closePath();
+  c.fillStyle="rgba(246,231,200,.35)";c.fill();
+  c.beginPath();pts.forEach((p,i)=>i?c.lineTo(px(p),Y(p.h+p.f)):c.moveTo(px(p),Y(p.h+p.f)));
+  c.strokeStyle="#f6e7c8";c.lineWidth=1.6;c.stroke();
+  const lp=pts[pts.length-1];
+  head(c,px(lp),Y(lp.h),"rgb(255,180,58)");head(c,px(lp),Y(lp.h+lp.f),"rgb(246,231,200)");
+}
+function drawPhase(){
+  const cv=$("cPhase"),w=cv.width/DPR,h=cv.height/DPR,c=pctx;
+  D.k=lerp(D.k,kOf(),.12);D.q=lerp(D.q,(P.tap?P.Q:0)/A(),.12);
+  const ymax=Math.max(4,D.q+1),ymin=-Math.max(3,D.k*Math.sqrt(H_MUG)+1);
+  const pad={l:38,r:14,t:14,b:26};
+  c.clearRect(0,0,w,h);
+  const X=v=>pad.l+(w-pad.l-pad.r)*v/H_MUG, Y=v=>pad.t+(h-pad.t-pad.b)*(ymax-v)/(ymax-ymin);
+  c.strokeStyle="rgba(62,42,25,.55)";c.fillStyle="#7d6749";c.font="10px ui-sans-serif";
+  [0,5,10,15,20].forEach(v=>{c.beginPath();c.moveTo(X(v),pad.t);c.lineTo(X(v),h-pad.b);c.stroke();c.textAlign="center";c.fillText(v,X(v),h-pad.b+13);});
+  c.textAlign="left";c.fillStyle="#b49b7c";c.fillText("h, см",w-52,h-pad.b+13);c.fillText("h′",pad.l+4,pad.t+9);
+  // ноль
+  c.strokeStyle="#54371f";c.beginPath();c.moveTo(pad.l,Y(0));c.lineTo(w-pad.r,Y(0));c.stroke();
+  // призрачная кривая закрытого крана
+  c.setLineDash([3,4]);c.strokeStyle="rgba(208,112,58,.4)";c.beginPath();
+  for(let hh=0;hh<=H_MUG;hh+=.4){const y=Y(-D.k*Math.sqrt(hh));hh?c.lineTo(X(hh),y):c.moveTo(X(hh),y);}c.stroke();c.setLineDash([]);
+  // активная кривая
+  c.beginPath();for(let hh=0;hh<=H_MUG;hh+=.25){const y=Y(D.q-D.k*Math.sqrt(hh));hh?c.lineTo(X(hh),y):c.moveTo(X(hh),y);}
+  c.strokeStyle="#ffb43a";c.lineWidth=2.4;c.shadowColor="rgba(255,180,58,.5)";c.shadowBlur=8;c.stroke();c.shadowBlur=0;
+  // стрелки на оси
+  for(let hh=1.5;hh<H_MUG;hh+=3){const F=D.q-D.k*Math.sqrt(hh),x=X(hh),y=Y(0);
+    c.fillStyle=F>0?"rgba(158,219,79,.9)":"rgba(255,93,143,.9)";
+    c.beginPath();const d=F>0?1:-1;
+    c.moveTo(x+6*d,y);c.lineTo(x-3*d,y-5);c.lineTo(x-3*d,y+5);c.closePath();c.fill();}
+  // h*
+  const hs=D.q>0?(D.q/D.k)**2:0;
+  if(hs>0&&hs<H_MUG){c.setLineDash([4,4]);c.strokeStyle="rgba(79,214,207,.9)";
+    c.beginPath();c.moveTo(X(hs),pad.t);c.lineTo(X(hs),h-pad.b);c.stroke();c.setLineDash([]);
+    c.fillStyle="#4fd6cf";c.textAlign="center";c.fillText("h*="+hs.toFixed(1),X(hs),pad.t+10);
+    $("phaseNote").textContent="h* = "+hs.toFixed(1)+" см · устойчиво";}
+  else if(hs>=H_MUG)$("phaseNote").textContent="h* = "+hs.toFixed(0)+" см — выше края: перелив";
+  else $("phaseNote").textContent="кран закрыт: все траектории → 0";
+  // состояние
+  const F=deriv(S.h,P.tap?P.Q:0);
+  c.setLineDash([2,3]);c.strokeStyle="rgba(246,231,200,.4)";
+  c.beginPath();c.moveTo(X(S.h),Y(0));c.lineTo(X(S.h),Y(F));c.stroke();c.setLineDash([]);
+  head(c,X(S.h),Y(F),"rgb(246,231,200)");
+}
+function drawLog(){
+  const cv=$("cLog"),w=cv.width/DPR,h=cv.height/DPR,c=lctx;
+  const fit=fitSeg(),s=S.seg;
+  const xmax=s?Math.max(12,s.pts.length?s.pts[s.pts.length-1][0]+2:12):24;
+  const ytop=s?Math.log(Math.max(s.f0,.3))+.4:1.6, ybot=Math.log(.04);
+  const pad={l:40,r:14,t:14,b:24};
+  c.clearRect(0,0,w,h);
+  const X=v=>pad.l+(w-pad.l-pad.r)*v/xmax, Y=v=>pad.t+(h-pad.t-pad.b)*(ytop-v)/(ytop-ybot);
+  c.strokeStyle="rgba(62,42,25,.55)";c.fillStyle="#7d6749";c.font="10px ui-sans-serif";
+  for(let i=0;i<=4;i++){const v=xmax*i/4,x=X(v);c.beginPath();c.moveTo(x,pad.t);c.lineTo(x,h-pad.b);c.stroke();
+    c.textAlign="center";c.fillText(v.toFixed(0),x,h-pad.b+13);}
+  c.textAlign="left";c.fillStyle="#b49b7c";c.fillText("t после закрытия, с",w-128,h-pad.b+13);c.fillText("ln f",pad.l+4,pad.t+9);
+  if(!s||s.pts.length<2){
+    // демо-экспонента
+    c.setLineDash([5,5]);c.strokeStyle="rgba(246,231,200,.3)";c.beginPath();
+    for(let t=0;t<=xmax;t+=.5){const y=Y(1.2-t/12);t?c.lineTo(X(t),y):c.moveTo(X(t),y);}c.stroke();c.setLineDash([]);
+    c.fillStyle="#7d6749";c.textAlign="center";c.font="12px ui-sans-serif";
+    c.fillText("Пример: так выглядит распад. Закрой кран — пойдут реальные точки.",w/2,h/2);
+    $("logFit").textContent="ждём закрытия крана…";return;}
+  // точки
+  s.pts.forEach(p=>{c.beginPath();c.arc(X(p[0]),Y(Math.log(p[1])),2.6,0,7);
+    c.fillStyle="rgba(255,180,58,.9)";c.fill();});
+  if(fit){
+    D.slope=lerp(D.slope,fit.slope,.15);
+    c.setLineDash([6,4]);c.strokeStyle="#9edb4f";c.lineWidth=2;c.beginPath();
+    c.moveTo(X(0),Y(fit.inter));c.lineTo(X(xmax),Y(fit.inter+fit.slope*xmax));c.stroke();c.setLineDash([]);
+    // полураспад
+    const th=Math.LN2*fit.tau;if(th<xmax){c.strokeStyle="rgba(79,214,207,.7)";
+      c.beginPath();c.moveTo(X(th),pad.t);c.lineTo(X(th),h-pad.b);c.stroke();
+      c.fillStyle="#4fd6cf";c.textAlign="center";c.fillText("T½="+th.toFixed(1)+"с",X(th),pad.t+10);}
+    $("logFit").textContent=`τ̂ = ${fit.tau.toFixed(1)} с · R² = ${fit.r2.toFixed(3)} · ползунок τ = ${P.tau} с`;
+    $("rTau").textContent=fit.tau.toFixed(1);
+  } else $("logFit").textContent="собираем точки…";
+}
+function drawFan(){
+  const cv=$("cFan"),w=cv.width/DPR,h=cv.height/DPR,c=fctx;
+  const k=Math.max(D.k,.02),tmax=clamp(2*Math.sqrt(18)/k,8,150);
+  const{X,Y}=axes(c,w,h,{l:34,r:12,t:12,b:22},tmax,20,"t, с","h, см",
+    [0,.25,.5,.75,1].map(f=>+(tmax*f).toFixed(0)),[0,5,10,15,20]);
+  const h0s=[3,6,9,12,15,18];
+  h0s.forEach((h0,i)=>{
+    const te=2*Math.sqrt(h0)/k;
+    c.beginPath();for(let t=0;t<=Math.min(te,tmax);t+=tmax/90){
+      const hh=Math.pow(Math.max(0,Math.sqrt(h0)-k*t/2),2);
+      t?c.lineTo(X(t),Y(hh)):c.moveTo(X(t),Y(hh));}
+    c.strokeStyle=`rgba(255,${150+i*14},${40+i*10},${.35+i*.09})`;c.lineWidth=1.8;c.stroke();
+    if(te<=tmax){c.beginPath();c.arc(X(te),Y(0),3.4,0,7);c.fillStyle="rgba(255,180,58,.85)";c.fill();}
+  });
+  c.fillStyle="#b49b7c";c.font="10px ui-sans-serif";c.textAlign="left";
+  c.fillText("точки на оси — моменты опустошения t = 2√h₀/k",X(0)+8,Y(20)+4);
+  const tr=S.trace;
+  if(tr&&tr.pts.length>1){c.beginPath();
+    tr.pts.forEach((p,i)=>{if(p[0]>tmax)return;i?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1]));});
+    c.strokeStyle="#9edb4f";c.lineWidth=2.4;c.shadowColor="rgba(158,219,79,.5)";c.shadowBlur=8;c.stroke();c.shadowBlur=0;
+    const lp=tr.pts[tr.pts.length-1];if(lp[0]<=tmax)head(c,X(lp[0]),Y(lp[1]),"rgb(158,219,79)");}
+}
+
+/* ---------- UI ---------- */
+function setRange(el){el.style.setProperty("--p",((el.value-el.min)/(el.max-el.min)*100)+"%");}
+function syncUI(){
+  const map=[["rngQ","vQ",P.Q,v=>v+" мл/с"],["rngD","vD",P.d,v=>v+" мм"],
+    ["rngTau","vTau",P.tau,v=>v+" с"],["rngBeta","vBeta",P.beta,v=>(+v).toFixed(2)],
+    ["rngR","vR",P.R*2,v=>v+" см"],["rngTarget","vTarget",P.target,v=>v+" см"],
+    ["rngSpeed","vSpeed",P.speed,v=>v+"×"],["rngBub","vBub",P.bub*100,v=>Math.round(v)+"%"],
+    ["rngVol","vVol",P.vol*100,v=>Math.round(v)+"%"]];
+  map.forEach(([id,vid,val,fmt])=>{const el=$(id);el.value=val;setRange(el);$(vid).textContent=fmt(val);});
+  $("swAuto").checked=P.auto;$("swDrain").checked=P.drain;$("swCycle").checked=P.cycle;
+  document.querySelectorAll('#segG input').forEach(r=>r.checked=+r.value===P.g);
+  const bp=$("btnPour");bp.textContent=P.tap?"■ Закрыть кран":"▶ Открыть кран";bp.classList.toggle("open",P.tap);
+  $("chipAuto").hidden=!P.auto;$("chipPause").hidden=!S.paused;
+  $("btnPause").textContent=S.paused?"▶ Пуск":"⏸ Пауза";
+  $("chipEgg").hidden=!S.egg;
+}
+function bindRange(id,key,fmt,vid,scale=1){
+  $(id).addEventListener("input",e=>{P[key]=+e.target.value/scale;setRange(e.target);$(vid).textContent=fmt(+e.target.value);});
+}
+bindRange("rngQ","Q",v=>v+" мл/с","vQ");
+bindRange("rngD","d",v=>v+" мм","vD");
+bindRange("rngTau","tau",v=>v+" с","vTau");
+bindRange("rngBeta","beta",v=>(+v).toFixed(2),"vBeta");
+bindRange("rngR","R",v=>v+" см","vR",2);
+bindRange("rngTarget","target",v=>v+" см","vTarget");
+bindRange("rngSpeed","speed",v=>v+"×","vSpeed");
+bindRange("rngBub","bub",v=>v+"%","vBub",100);
+$("rngVol").addEventListener("input",e=>{P.vol=+e.target.value/100;setRange(e.target);
+  $("vVol").textContent=e.target.value+"%";if(AC&&!S.muted)master.gain.setTargetAtTime(P.vol,AC.currentTime,.05);});
+$("swAuto").addEventListener("change",e=>{P.auto=e.target.checked;if(P.auto){S.autoState="pour";}uiClick();syncUI();
+  toast(P.auto?"Автобармен заступил на смену":"Ручной режим","cyan");});
+$("swCycle").addEventListener("change",e=>{P.cycle=e.target.checked;uiClick();});
+$("swDrain").addEventListener("change",e=>{P.drain=e.target.checked;if(P.auto&&P.drain){P.auto=false;toast("Ручной режим: слив открыт","cyan");}uiClick();syncUI();});
+document.querySelectorAll('#segG input').forEach(r=>r.addEventListener("change",e=>{P.g=+e.target.value;uiClick();
+  toast("g = "+P.g+" м/с² — физика пересчитана","cyan");}));
+function manualTap(){if(P.auto){P.auto=false;toast("Ручной режим","cyan");}P.tap=!P.tap;uiClick();syncUI();}
+$("btnPour").addEventListener("click",manualTap);
+$("btnPause").addEventListener("click",()=>{S.paused=!S.paused;uiClick();syncUI();});
+function reset(){Object.assign(S,{t:0,h:0,f:0,sipT:0,spillL:0,spillF:0,spillRate:0,seg:null,trace:null,autoState:"pour"});
+  hist.length=0;liqB.length=0;P.tap=false;S.prevTap=false;$("rTau").textContent="—";uiClick();syncUI();toast("Стойка вымыта, всё с нуля","green");}
+$("btnReset").addEventListener("click",reset);
+$("btnRand").addEventListener("click",()=>{
+  P.Q=40+Math.round(Math.random()*40)*5;P.d=3+Math.round(Math.random()*20)/2;
+  P.tau=5+Math.round(Math.random()*25);P.beta=+(0.05+Math.random()*.35).toFixed(2);
+  P.R=3.2+Math.round(Math.random()*8)/4;P.target=10+Math.round(Math.random()*14)/2;
+  const gs=[9.81,1.62,3.71,24.79];P.g=gs[Math.floor(Math.random()*4)];
+  uiClick();syncUI();toast("🎲 Новый рецепт: Q="+P.Q+", d="+P.d+", τ="+P.tau,"green");});
+$("btnCsv").addEventListener("click",()=>{
+  let csv="t_s,h_cm,f_cm,Qin_ml_s,Qout_ml_s\n";
+  hist.forEach(p=>csv+=`${p.t.toFixed(2)},${p.h.toFixed(3)},${p.f.toFixed(3)},${p.qi.toFixed(1)},${p.qo.toFixed(1)}\n`);
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+  a.download="torricelli_data.csv";a.click();URL.revokeObjectURL(a.href);
+  uiClick();toast("CSV: "+hist.length+" строк измерений","green");});
+$("btnPng").addEventListener("click",()=>{
+  const off=document.createElement("canvas");off.width=1240;off.height=720;const c=off.getContext("2d");
+  c.fillStyle="#0d0805";c.fillRect(0,0,1240,720);
+  c.drawImage($("cMug"),20,60,440,587);c.drawImage($("cStrip"),490,80,720,300);c.drawImage($("cPhase"),490,400,720,280);
+  c.fillStyle="#ffd76a";c.font="800 26px ui-sans-serif";c.fillText("Пенная лаборатория · Torricelli Bräu 0.0%",24,38);
+  c.fillStyle="#b49b7c";c.font="14px ui-sans-serif";
+  c.fillText(`Q=${P.Q} мл/с · d=${P.d} мм · τ=${P.tau} с · β=${P.beta} · g=${P.g} · h=${S.h.toFixed(1)} см · f=${S.f.toFixed(1)} см`,490,60);
+  off.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="torricelli_lab.png";a.click();URL.revokeObjectURL(a.href);});
+  uiClick();toast("PNG сохранён — можно вставлять в отчёт","green");});
+/* пресеты из глав */
+const presets={
+  drain(){P.auto=false;P.tap=false;P.drain=true;S.h=16;S.f=0;S.trace=null;toast("Слив по Торричелли: смотри веер решений","cyan");},
+  foam(){P.auto=false;P.drain=false;P.beta=.35;P.tau=25;P.Q=220;P.tap=true;S.h=Math.max(S.h,5);toast("Пенный удар! Следи за краем кружки","red");},
+  eq(){P.auto=false;P.tap=true;P.drain=true;P.Q=70;P.d=10;S.h=Math.min(S.h,3);toast("Погоня за равновесием h* ≈ 10.5 см","cyan");},
+  test(){P.tau=25;P.beta=.15;P.auto=true;S.autoState="pour";P.cycle=true;toast("Тест на экспоненту: τ=25 с, жди закрытия крана","green");}
+};
+document.querySelectorAll(".trychip").forEach(b=>b.addEventListener("click",()=>{
+  presets[b.dataset.preset]();uiClick();syncUI();$("bar").scrollIntoView({behavior:"smooth"});}));
+/* пасхалка */
+$("cMug").addEventListener("pointerdown",()=>{
+  const now=performance.now();S.clicks=S.clicks.filter(t=>now-t<1800);S.clicks.push(now);
+  if(S.clicks.length>=5){S.clicks=[];clink();
+    for(let i=0;i<50;i++)S.confetti.push({x:220+(Math.random()-.5)*160,y:200,vx:(Math.random()-.5)*3,vy:-1-Math.random()*2.5,r:2+Math.random()*4,life:.8+Math.random()*.7});
+    if(!S.egg){S.egg=true;$("btnSip").hidden=false;toast("🍻 За Торричелли! Открыт режим дегустации: dV/dt = −λV","green",5000);}
+    else toast("🥂 Ещё раз за физику!","green");
+    syncUI();}});
+$("btnSip").addEventListener("click",()=>{
+  if(S.h<1){toast("Кружка пуста — сначала налей","red");return;}
+  S.sipT=.8;S.sips++;glug();
+  if(S.sips===3)toast("Математика не поощряет чрезмерное увлечение дегустацией!","green",5000);});
+$("logo").addEventListener("click",()=>{$("bar").scrollIntoView({behavior:"smooth"});uiClick();});
+/* звук */
+function toggleSound(){S.muted=!S.muted;initAudio();
+  if(AC)master.gain.setTargetAtTime(S.muted?0:P.vol,AC.currentTime,.03);
+  $("btnSound").classList.toggle("off",S.muted);$("btnSound").setAttribute("aria-pressed",!S.muted);
+  $("sndLabel").textContent=S.muted?"Звук выкл":"Звук вкл";
+  document.querySelectorAll("#icoSnd .w1,#icoSnd .w2").forEach(p=>p.style.opacity=S.muted?0:1);}
+$("btnSound").addEventListener("click",toggleSound);
+/* клавиши */
+addEventListener("keydown",e=>{
+  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  if(e.code==="Space"){e.preventDefault();manualTap();}
+  else if(e.key==="p"||e.key==="P"||e.key==="з")$("btnPause").click();
+  else if(e.key==="m"||e.key==="M"||e.key==="ь")toggleSound();
+  else if(e.key==="r"||e.key==="R"||e.key==="к")reset();});
+
+/* ---------- показания ---------- */
+function readouts(){
+  $("rT").textContent=S.t.toFixed(1);$("rH").textContent=S.h.toFixed(1);
+  $("rF").textContent=S.f.toFixed(2);$("rQo").textContent=S.qo.toFixed(0);
+  $("rSpill").textContent=(S.spillL+S.spillF).toFixed(0);
+  $("chipSpill").hidden=S.spillRate<1;
+  const mx=280;
+  $("bIn").firstElementChild.style.width=clamp(S.qi/mx*100,0,100)+"%";$("nIn").textContent=S.qi.toFixed(0);
+  $("bOut").firstElementChild.style.width=clamp(S.qo/mx*100,0,100)+"%";$("nOut").textContent=S.qo.toFixed(0);
+  $("bSp").firstElementChild.style.width=clamp(S.spillRate/mx*100,0,100)+"%";$("nSp").textContent=S.spillRate.toFixed(0);
+}
+
+/* ---------- reveals + nav ---------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}}),{threshold:.12});
+document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+const navIO=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting)document.querySelectorAll(".navlinks a").forEach(a=>a.classList.toggle("on",a.dataset.sec===e.target.id));
+}),{rootMargin:"-30% 0px -55% 0px"});
+document.querySelectorAll("main section").forEach(s=>navIO.observe(s));
+
+/* ---------- главный цикл ---------- */
+let lastT=null,acc=0;const FDT=1/120;
+function frame(now){
+  requestAnimationFrame(frame);
+  if(lastT===null){lastT=now;return;}
+  let dt=Math.min((now-lastT)/1000,.05);lastT=now;
+  if(!S.paused){acc+=dt*P.speed;let n=0;
+    while(acc>=FDT&&n<40){step(FDT);acc-=FDT;n++;}}
+  drawBg(dt);drawMug(now);drawStrip();drawPhase();drawLog();drawFan();
+  readouts();audioFrame();
+}
+document.addEventListener("visibilitychange",()=>{lastT=null;});
+resizeAll();syncUI();requestAnimationFrame(frame);
+setTimeout(()=>toast("Автобармен уже наливает. Звук включится после первого клика 🎧","cyan",4600),900);
+</script>
+</body>
+</html>
